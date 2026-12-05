@@ -1816,7 +1816,7 @@ void RunModbusAutomation(){
   for(JsonObject item : automation){
     int sensorId = item["id"];
 
-    if(sensorId < 0 || sensorId >= 20){
+    if(sensorId < 0 || sensorId >= 5){
       continue;
     }
 
