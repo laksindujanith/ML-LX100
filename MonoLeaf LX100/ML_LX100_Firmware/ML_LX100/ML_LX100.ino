@@ -2021,6 +2021,6 @@ void runOWauto(){
 // LED status - Done
 // RS485 config data sending - Done
 // use 4 inputs when using sensor automation for relay - Done
-// can use with custom broker
+// can use with custom broker - Done
 
 //v 1.0.0

@@ -1207,29 +1207,31 @@
       });
     }
 
-    // Check relay occupancy by I2C and update availability notice
+    // Check relay occupancy by other automations and update availability notice
     function updateModbusRelayIndicator(sId) {
       let relayEl = document.getElementById(`modbus-relay-${sId}`);
       let indicatorEl = document.getElementById(`modbus-relay-indicator-${sId}`);
       if (!relayEl || !indicatorEl) return;
-      
+
       let selectedPin = parseInt(relayEl.value);
       if (selectedPin === 0) {
         indicatorEl.innerText = "";
         return;
       }
-      
+
+      let currentModbusKey = `Modbus_${sId}`;
       let controlledBy = null;
-      for (let busKey in savedAutomationsState) {
-        if (savedAutomationsState[busKey].relay === selectedPin) {
-          controlledBy = busKey.replace('_', ' ');
+      for (let key in savedAutomationsState) {
+        if (key === currentModbusKey) continue;
+        if (savedAutomationsState[key].relay === selectedPin) {
+          controlledBy = key.replace('_', ' ');
           break;
         }
       }
 
       if (controlledBy) {
         indicatorEl.style.color = "var(--accent-amber)";
-        indicatorEl.innerText = `⚠️ Note: This relay is already automated via I2C (${controlledBy}).`;
+        indicatorEl.innerText = `⚠️ Note: This relay is already automated via ${controlledBy}.`;
       } else {
         indicatorEl.style.color = "var(--accent-green)";
         indicatorEl.innerText = `✓ Relay is available for RS-485 automation.`;
@@ -1243,23 +1245,34 @@
       if (!container) return;
 
       let relaySelects = container.querySelectorAll('select[id^="modbus-relay-"]');
-      
+
       relaySelects.forEach(relayEl => {
         let sId = relayEl.id.replace('modbus-relay-', '');
         let metricEl = document.getElementById(`modbus-metric-${sId}`);
         let condEl = document.getElementById(`modbus-cond-${sId}`);
         let threshEl = document.getElementById(`modbus-thresh-${sId}`);
-        
+
         if (relayEl && condEl && threshEl) {
+          let rId = parseInt(relayEl.value) || 0;
+          let stateKey = `Modbus_${sId}`;
+
+          if (rId > 0) {
+            savedAutomationsState[stateKey] = { relay: rId };
+          } else {
+            delete savedAutomationsState[stateKey];
+          }
+
           automations.push({
             id: parseInt(sId) || sId,
             metric: metricEl ? metricEl.value : 'temp',
-            relay: parseInt(relayEl.value) || 0,
+            relay: rId,
             cond: condEl.value,
             thresh: parseFloat(threshEl.value) || 0
           });
         }
       });
+
+      updateRelayControlIndicator();
 
       let payload = { modbus_automations: automations };
       console.log("Sending Scalable Modbus Automation JSON Payload:", payload);
@@ -1471,41 +1484,54 @@
 
     getVersion()
 
-function getOWConfig(){
-      fetch('/OWconfig')
-        .then(function(res){ return res.json(); })
-        .then(function(data){
-          if (!data) return;
-          console.log("Fetched DS18B20 Automation Config from ESP32:", data);
+    function getmodbusconfig(){
+          fetch('/modconfig')
+          .then(function(res){
+            return res.text();
+          })
+          .then(function(rawText){
+            console.log(rawText);
+            if (!rawText) return;
 
-          let owObj = data.OW || data;
-          let relayVal = (owObj.OW_relay !== undefined) ? owObj.OW_relay : owObj.relay;
-          let threshVal = (owObj.OW_thresh !== undefined) ? owObj.OW_thresh : owObj.tempRange;
-          let condVal = (owObj.OW_Condition !== undefined) ? owObj.OW_Condition : owObj.condition;
-
-          let relayEl = document.getElementById('ow-automation-relay');
-          let condEl = document.getElementById('ow-automation-cond');
-          let threshEl = document.getElementById('ow-automation-thresh');
-
-          if (relayVal !== undefined) {
-            let rId = parseInt(relayVal) || 0;
-            if (rId > 0) {
-              savedAutomationsState['OW'] = { relay: rId };
-            } else {
-              delete savedAutomationsState['OW'];
+            let data = rawText;
+            if (typeof rawText === 'string') {
+              try {
+                data = JSON.parse(rawText);
+              } catch (e) {
+                console.error("Modbus config JSON parse error:", e);
+                return;
+              }
             }
-            if (relayEl) relayEl.value = String(rId);
-          }
 
-          if (condEl && condVal) condEl.value = String(condVal).toLowerCase();
-          if (threshEl && threshVal !== undefined) threshEl.value = threshVal;
+            if (!data || !Array.isArray(data.modbus_automations)) return;
 
-          updateRelayControlIndicator();
-        })
-        .catch(function(err){
-          console.error("Get OW config error:", err);
-        });
-    }
+            // Clear stale Modbus entries from shared relay state before reloading
+            Object.keys(savedAutomationsState).forEach(function(key) {
+              if (key.startsWith('Modbus_')) {
+                delete savedAutomationsState[key];
+              }
+            });
+
+            savedModbusAutomationMap = {};
+            data.modbus_automations.forEach(function(item) {
+              if (item && item.id !== undefined) {
+                let sIdStr = String(item.id);
+                savedModbusAutomationMap[sIdStr] = item;
+
+                let rId = parseInt(item.relay) || 0;
+                if (rId > 0) {
+                  savedAutomationsState[`Modbus_${sIdStr}`] = { relay: rId };
+                }
+              }
+            });
+
+            applySavedModbusConfigToUI();
+            updateRelayControlIndicator();
+          })
+          .catch(function(err) {
+            console.error("Modbus config fetch error:", err);
+          });
+        }
 
   function saveOWAutomation(){
         let relayEl = document.getElementById('ow-automation-relay');
@@ -1594,7 +1620,7 @@ function getOWConfig(){
             updateModbusRelayIndicator(sId);
           });
         }
-
+/*
         function getmodbusconfig(){
           fetch('/modconfig')
           .then(function(res){
@@ -1630,7 +1656,7 @@ function getOWConfig(){
           });
         }
 
-        getmodbusconfig();
+        getmodbusconfig();*/
   </script>
 </body>
 </html>
