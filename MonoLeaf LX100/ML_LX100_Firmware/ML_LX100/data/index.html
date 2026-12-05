@@ -1399,11 +1399,13 @@
       var ssid = prompt("Enter WiFi SSID:");
       if (ssid) {
         var pwd = prompt("Enter WiFi Password:");
+        var BIP = prompt("Enter Broker IP")
+        var BPORT = prompt("Enter Broker Port")
         alert("Connecting to: " + ssid);
         fetch(`/WiFiconfig`,{
           method : 'POST',
           headers :{'Content-Type': 'application/x-www-form-urlencoded',},
-          body : `SSID=${ssid}&PSW=${pwd}`
+          body : `SSID=${ssid}&PSW=${pwd}&BIP=${BIP}&BPORT=${BPORT}`
         })
         .then(function(res){
           res.text();

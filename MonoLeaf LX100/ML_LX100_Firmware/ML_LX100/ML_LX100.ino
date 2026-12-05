@@ -36,8 +36,8 @@ DallasTemperature sensor(&onewire);
 WiFiClient espclient;
 PubSubClient client(espclient);
 
-const char* mqtt_broker = "broker.emqx.io";
-const int mqtt_port = 1883;
+char mqtt_broker[64];
+int mqtt_port;
 
 //relay pins
 int relay_1 = 1;
@@ -235,6 +235,8 @@ void handleFileRoot(){
 
 String SSID;
 String PSW;
+String B_IP;
+String B_PORT;
 bool apEnable = LOW;
 bool hasInternet = LOW;
 
@@ -312,10 +314,21 @@ void setup(){
   pref.begin("WiFiconfig",true);
   SSID = pref.getString("SSID");
   PSW = pref.getString("PSW");
+  B_IP = pref.getString("BIP");
+  B_PORT = pref.getString("BPORT");
   pref.end();
 
   if(SSID.length() > 0 && PSW.length() > 0){
     WiFi.begin(SSID.c_str(),PSW.c_str());
+
+    if(B_IP.length() > 0 && B_PORT.length() > 0){
+      //mqtt_broker = B_IP.c_str();
+      B_IP.toCharArray(mqtt_broker,sizeof(mqtt_broker));
+      mqtt_port = B_PORT.toInt();
+    }
+
+    Serial.println(B_IP);
+    Serial.println(mqtt_port);
 
     unsigned long start = millis();
     while(WiFi.status() != WL_CONNECTED && millis()-start < 15000){
@@ -697,7 +710,7 @@ void reconnect(){
 
     Serial.println("MQTT connecting");
 
-    if(client.connect("lx100")){
+    if(client.connect(MAC)){
       Serial.println("MQTT connected");
 
       leds[0] = CRGB::Green;
@@ -819,15 +832,19 @@ void startAP(){
     server.sendHeader("Access-Control-Allow-Origin", "*");
     String SSID = server.arg("SSID");
     String PSW = server.arg("PSW");
+    B_IP = server.arg("BIP");
+    B_PORT = server.arg("BPORT");
 
-    if(SSID.length() > 0 && PSW.length() > 0){
+    if(SSID.length() > 0 && PSW.length() > 0 && B_IP.length() > 0 && B_PORT.length() > 0){
       pref.begin("WiFiconfig",false);
       pref.putString("SSID",SSID);
       pref.putString("PSW",PSW);
+      pref.putString("BIP",B_IP);
+      pref.putString("BPORT",B_PORT);
       pref.end();
 
-      Serial.println(SSID);
-      Serial.println(PSW);
+      //Serial.println(SSID);
+      //Serial.println(PSW);
 
       delay(2000);
       ESP.restart();
