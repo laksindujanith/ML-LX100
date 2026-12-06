@@ -78,6 +78,8 @@ Each of the 4 digital inputs (`IN1–IN4` mapped to `GPIO 6, 7, 8, 42`) includes
 
 Once connected to your MQTT broker, the LX100 uses its hardware MAC address (`<MAC>`) to publish telemetry and listen for JSON commands. See `JSON.txt` for topic and payload examples.
 
+You can find the MAC address under `System Diagnostics` on the Web Dashboard after connecting to Wi-Fi
+
 | Direction | Topic | Description |
 | :--- | :--- | :--- |
 | **Subscribe** | `lx100/<MAC>/sub` | Accepts JSON payloads for `relay`, `DIO`, `IIC`, and `OW` control/config |
