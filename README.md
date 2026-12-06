@@ -91,6 +91,6 @@ Once connected to your MQTT broker, the LX100 uses its hardware MAC address (`<M
 
 - **Yellow:** Attempting Wi-Fi connection.
 - **Blue:** Connected to Wi-Fi station network.
-- **Green:** Wi-Fi AP active (`LX100`) or MQTT broker connected.
+- **Green:** MQTT broker connected.
 - **Purple:** Wi-Fi connection lost; fallback AP (`lx100`) active.
 - **Reset Button (`GPIO 41`):** Press `50 ms – 5 s` to reboot; hold `≥ 5 s` to clear all NVS storage namespaces and factory reset.
