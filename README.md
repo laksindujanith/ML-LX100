@@ -25,7 +25,7 @@
 
 ### 1. Power Supply Requirements
 - **System 5V Power Input:** Use a **5V 2A** power supply connected to the system `5V` power input (`5V` / `GND`) to reliably drive the onboard relays, RS-485 transceiver, and connected sensors.
-- **ESP32-S3 USB-C Input:** Use **USB-C power** connected directly to the ESP32-S3 USB-C port for firmware flashing, serial monitoring, or powering the ESP32-S3 logic.
+- **ESP32-S3 USB-C Input:** Use **USB-C power** connected directly to the ESP32 S3 USB-C port for power the ESP32 S3, firmware flashing.
 
 ### 2. PC817 Optocoupler Digital Inputs (4 Jumpers per Channel)
 Each of the 4 digital inputs (`IN1–IN4` mapped to `GPIO 6, 7, 8, 42`) includes a **PC817 optocoupler** and **4 jumpers** for flexible sensor wiring:
