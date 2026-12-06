@@ -558,16 +558,14 @@ void loop(){
   if (millis() - lastModbusMillis >= modbusInterval) {
     lastModbusMillis = millis();
     Modbus();
-    if(has485 && WiFi.status() == WL_CONNECTED && client.connected()){ // add has485
-      MQTT_modbus_env(); // Modbus data transmission
+    if(WiFi.status() == WL_CONNECTED && client.connected()){
+      MQTT_modbus_env();
     }
-
   }
 
   if(millis() - lastIICMillis >= IICInterval){
     lastIICMillis = millis();
     ReadData(); // I2C_Sensor.ino
-
     if(WiFi.status() == WL_CONNECTED && client.connected()){
       MQTT_I2C_Sending(); // I2C mqtt transmission
     }
@@ -577,7 +575,7 @@ void loop(){
   if(millis() - lastOneWireMillis >= OneWireIntervel){
     lastOneWireMillis = millis();
     readOnewire();
-    if(isDSB && WiFi.status() == WL_CONNECTED && client.connected()){
+    if(WiFi.status() == WL_CONNECTED && client.connected()){
       MQTT_OW_read();
     }
   }
