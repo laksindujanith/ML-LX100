@@ -23,7 +23,11 @@
 
 ## Hardware Architecture & Jumper Configuration
 
-### 1. PC817 Optocoupler Digital Inputs (4 Jumpers per Channel)
+### 1. Power Supply Requirements
+- **System 5V Power Input:** Use a **5V 2A** power supply connected to the system `5V` power input (`5V` / `GND`) to reliably drive the onboard relays, RS-485 transceiver, and connected sensors.
+- **ESP32-S3 USB-C Input:** Use **USB-C power** connected directly to the ESP32-S3 USB-C port for firmware flashing, serial monitoring, or powering the ESP32-S3 logic.
+
+### 2. PC817 Optocoupler Digital Inputs (4 Jumpers per Channel)
 Each of the 4 digital inputs (`IN1–IN4` mapped to `GPIO 6, 7, 8, 42`) includes a **PC817 optocoupler** and **4 jumpers** for flexible sensor wiring:
 
 | Jumper Configuration | Sensor Power & Ground Setup | Use Case |
@@ -33,7 +37,7 @@ Each of the 4 digital inputs (`IN1–IN4` mapped to `GPIO 6, 7, 8, 42`) includes
 
 > **Wiring Note:** Always verify jumper positions before applying power to external sensors so power rails are not shorted together.
 
-### 2. Core Pinout Reference
+### 3. Core Pinout Reference
 | Subsystem | Function / Label | ESP32 GPIO | Notes |
 | :--- | :--- | :--- | :--- |
 | **Relays** | Relay 1 – Relay 4 | `1, 2, 4, 5` | Active-HIGH relay driver outputs |
