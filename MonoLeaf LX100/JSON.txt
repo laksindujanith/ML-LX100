@@ -1,0 +1,120 @@
+lx100/MAC/sub - // inbuilt relays
+		{
+		  "type":"relay",
+		  "target_relay":1, <-- (1,2,4,5)
+		  "state":1
+		 }
+		 
+		// digital I/O
+		{
+		  "type":"DIO",
+		  "io_pin":10,      <-- (10,11,12,13,14,15) CH1,CH2,CH3,CH4,CH5,CH6
+		  "state":1
+		}
+		 
+		// I2C automation config
+		{
+		 "type":"IIC",
+		 "b1_relay":1,       <-- (1,2,4,5)
+		 "b1_thresh":38,
+		 "b1_cond":"above",  <-- or "below"
+		 "b1_type":"temp",   <-- or "air"
+		 "b2_relay":2, 	     <-- (1,2,4,5)
+		 "b2_thresh":47,
+		 "b2_cond":"above",  <-- or "below"
+		 "b2_type":"air",    <-- or "temp"
+		}
+		
+		// DS18B20
+		{
+		 "type":"OW",
+		 "tempRange":38,
+		 "relay":1,
+		 "condition":"above" <-- or "below"
+		}
+
+
+
+1) lx100/MAC/relays -  
+			 {
+		       "r_1": false,
+		       "r_2": false,
+		       "r_3": false,
+		       "r_4": false
+		     }
+		 
+2) lx100/MAC/DIO  - 
+		{
+		  "LastChannelState": [
+		    0,
+		    0,
+		    0,
+		    0,
+		    0,
+		    0
+		  ],
+		  "LastChannelTCH": [
+		    0,
+		    0,
+		    0,
+		    0,
+		    0,
+		    0
+		  ],
+		  "LastChannelAC": [
+		    0,
+		    0,
+		    0,
+		    0,
+		    0,
+		    0
+		  ]
+		}
+
+3) lx100/MAC/iic_env - {
+									"BUS_1": {
+										"type": "AHT10 / AHT20",
+										"temp": 0,
+										"hum": 0
+									},
+									"BUS_2": {
+										"type": "BME680",
+										"tvoc": 45,
+										"eco2": 45
+								  }
+									
+4) lx100/MAC/iic_config - {
+							"BUS_1": {
+								"BUS_1_relay": 1,
+								"BUS_1_thresh": 33,
+								"BUS_1_Condition": "above"
+							},
+							"BUS_2": {
+								"BUS_2_relay": 1,
+								"BUS_2_thresh": 24,
+								"BUS_2_Condition": "below"
+							}
+						}
+
+5) lx100/MAC/OWenv -  {
+					 "TempC": 27.5,
+					 "TempF": 81.5
+					}
+
+
+6) lx100/MAC/OWconfig - {
+						"OW": {
+								"OW_relay":0,
+								"OW_thresh":0,
+								"OW_Condition":"above"
+							  }
+					   }
+
+
+7) lx100/MAC/modbus_env - {
+							"2": {
+								"id": 2,
+								"temp": 25,
+								"hum": 65
+							}
+						}
